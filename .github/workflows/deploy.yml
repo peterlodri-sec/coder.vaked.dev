@@ -1,0 +1,22 @@
+name: deploy
+# Push-to-deploy for coder.vaked.dev, which is served from the Hetzner box
+# (Caddy, /var/www) — not Cloudflare. On push we SSH the box with a key that is
+# FORCE-RESTRICTED (authorized_keys command=…) to run only /usr/local/bin/coder-deploy.sh:
+# it git-pulls this repo into /srv/coder and additively rsyncs the hand-authored
+# files into /var/www. The almanac's blog/ is excluded and never touched.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: trigger deploy on Hetzner
+        run: |
+          mkdir -p ~/.ssh
+          printf '%s\n' "${{ secrets.CODER_DEPLOY_KEY }}" > ~/.ssh/id_ed25519
+          chmod 600 ~/.ssh/id_ed25519
+          ssh -o StrictHostKeyChecking=accept-new -o ConnectTimeout=20 \
+              -i ~/.ssh/id_ed25519 root@178.156.242.147 deploy
