@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<meta name="theme-color" content="#070b16">
+<title>usage guide · vaked inference</title>
+<meta name="description" content="How to use the vaked inference node — free and paid tiers, API keys, endpoints, and the dogfeed bargain.">
+<link rel="canonical" href="https://coder.vaked.dev/docs">
+<meta property="og:title" content="VAKED usage guide">
+<meta property="og:description" content="Free and paid tiers, API keys, endpoints, the dogfeed bargain.">
+<meta property="og:image" content="https://coder.vaked.dev/og-coder.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://coder.vaked.dev/og-coder.png">
+<style>
+  :root{--bg:#070b16;--surface:#0a0a14;--card:#14141f;--fg:#e0e8f5;--accent:#00d4ff;--green:#00e660;--dim:#6878a0;--border:#26304a;--warn:#ffb020}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--fg);font-family:ui-monospace,SFMono-Regular,'SF Mono',Consolas,monospace;line-height:1.6;font-size:15px;
+    background-image:radial-gradient(circle at 20% -10%,rgba(0,212,255,.06),transparent 40%),radial-gradient(circle at 90% 0%,rgba(0,230,96,.05),transparent 35%)}
+  .wrap{max-width:760px;margin:0 auto;padding:64px 24px 80px}
+  .glyph{color:var(--accent);font-size:34px;letter-spacing:2px}
+  h1{font-size:26px;margin:14px 0 4px;font-weight:600}
+  .tagline{color:var(--dim);margin:0 0 32px}
+  .card{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:20px 22px;margin:16px 0}
+  .row{display:flex;justify-content:space-between;gap:12px;padding:6px 0;border-bottom:1px dashed var(--border)}
+  .row:last-child{border-bottom:none}
+  .k{color:var(--dim)}.v{color:var(--fg)}.on{color:var(--green)}.warn{color:var(--warn)}
+  h2{font-size:14px;text-transform:uppercase;letter-spacing:1.5px;color:var(--accent);margin:34px 0 10px}
+  pre{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:14px 16px;overflow-x:auto;font-size:13px}
+  code{color:var(--green)}
+  a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
+  .note{color:var(--dim);font-size:13px;margin-top:8px}
+  table{width:100%;border-collapse:collapse;margin:8px 0;font-size:13px}
+  th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--border);vertical-align:top}
+  th{color:var(--accent);font-weight:600}
+  footer{margin-top:48px;color:var(--dim);font-size:13px;border-top:1px solid var(--border);padding-top:18px}
+  .btn{display:inline-block;background:var(--accent);color:#06121a;font-weight:600;padding:10px 16px;border-radius:8px;margin:6px 10px 6px 0}
+  .btn:hover{text-decoration:none;filter:brightness(1.12)}.btn.alt{background:var(--green)}
+  /* low-overhead LLM-inference background: drifting token/attention motes */
+  #nf{position:fixed;inset:0;width:100%;height:100%;z-index:-1;opacity:.4;pointer-events:none}
+  @media (prefers-reduced-motion:reduce){#nf{opacity:.26}}
+  /* footer constellation: sibling sites + repos, understated */
+  .constellation{margin-top:12px;font-size:12px;color:var(--dim);line-height:1.9;word-break:break-word}
+  .constellation b{color:var(--dim);font-weight:600;letter-spacing:.4px}
+  .constellation a{color:var(--dim)}
+  .constellation a:hover{color:var(--accent)}
+  .constellation .sep{opacity:.55}
+</style>
+</head>
+<body>
+<canvas id="nf" aria-hidden="true"></canvas>
+<script>
+/* vaked neural-field — drifting token/attention motes. self-contained, low-overhead,
+   ~30fps cap, pauses when hidden, honors prefers-reduced-motion. no external assets. */
+(function(){
+  var c=document.getElementById('nf'); if(!c||!c.getContext){return;}
+  var x=c.getContext('2d');
+  var reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches;
+  var DPR=Math.min(window.devicePixelRatio||1,1.75);
+  var CY='0,212,255', GR='0,230,96', N=34, LINK=118;
+  var W=0,H=0,pts=[],raf=0,last=0,run=false;
+  function rnd(a,b){return a+Math.random()*(b-a);}
+  function size(){
+    W=c.clientWidth; H=c.clientHeight;
+    c.width=Math.max(1,Math.round(W*DPR)); c.height=Math.max(1,Math.round(H*DPR));
+    x.setTransform(DPR,0,0,DPR,0,0);
+  }
+  function build(){
+    pts=[];
+    for(var i=0;i<N;i++){
+      var g=Math.random()<0.26;
+      pts.push({x:rnd(0,W),y:rnd(0,H),vx:rnd(-0.10,0.26),vy:rnd(-0.22,0.05),
+                r:rnd(0.8,2.0),c:g?GR:CY,p:Math.random()*6.283});
+    }
+  }
+  function stepDraw(){
+    x.clearRect(0,0,W,H);
+    var i,j;
+    for(i=0;i<N;i++){var p=pts[i];
+      p.x+=p.vx; p.y+=p.vy; p.p+=0.010;
+      if(p.x<-24){p.x=W+24;} else if(p.x>W+24){p.x=-24;}
+      if(p.y<-24){p.y=H+24;} else if(p.y>H+24){p.y=-24;}
+    }
+    for(i=0;i<N;i++){var a=pts[i];
+      for(j=i+1;j<N;j++){var b=pts[j];
+        var dx=a.x-b.x, dy=a.y-b.y, d2=dx*dx+dy*dy;
+        if(d2<LINK*LINK){
+          var t=1-Math.sqrt(d2)/LINK;
+          x.strokeStyle='rgba('+CY+','+(t*0.16).toFixed(3)+')';
+          x.lineWidth=0.6;
+          x.beginPath(); x.moveTo(a.x,a.y); x.lineTo(b.x,b.y); x.stroke();
+        }
+      }
+    }
+    x.shadowBlur=6;
+    for(i=0;i<N;i++){var q=pts[i];
+      var al=(0.28+0.42*(0.5+0.5*Math.sin(q.p))).toFixed(3);
+      x.fillStyle='rgba('+q.c+','+al+')';
+      x.shadowColor='rgba('+q.c+',0.85)';
+      x.beginPath(); x.arc(q.x,q.y,q.r,0,6.283); x.fill();
+    }
+    x.shadowBlur=0;
+  }
+  function frame(ts){
+    if(!run){return;}
+    raf=requestAnimationFrame(frame);
+    if(ts-last<33){return;}   /* ~30fps cap */
+    last=ts; stepDraw();
+  }
+  function start(){ if(run||reduce){return;} run=true; last=0; raf=requestAnimationFrame(frame); }
+  function stop(){ run=false; if(raf){cancelAnimationFrame(raf);} raf=0; }
+  size(); build();
+  if(reduce){ stepDraw(); } else { start(); }   /* reduced-motion: one static frame */
+  window.addEventListener('resize',function(){ size(); if(reduce){stepDraw();} },{passive:true});
+  document.addEventListener('visibilitychange',function(){ document.hidden?stop():start(); });
+})();
+</script>
+<div class="wrap">
+  <div class="glyph">🜂</div>
+  <h1>usage guide</h1>
+  <p class="tagline">how to use the vaked inference node · <a href="/">home</a> · <a href="/privacy">privacy</a></p>
+
+  <h2>Quick start (free, no key)</h2>
+  <p>The node speaks the OpenAI API. Point any client at the base URL and go — no
+  account, no key for the free tier.</p>
+  <pre>curl https://178-156-242-147.sslip.io/v1/chat/completions \
+  -H 'Content-Type: application/json' \
+  -d '{"model":"qwen3-coder:30b","messages":[{"role":"user","content":"Write quicksort in Rust."}]}'</pre>
+  <p class="note">Base URL: <code>https://coder.vaked.dev/v1</code> — your request runs on the
+  <b>H200</b> (Qwen3-Coder-Next), same as paid; the model name in the body is ignored on the free path.</p>
+
+  <h2>Tiers</h2>
+  <table>
+    <tr><th>&nbsp;</th><th>Free</th><th>€10/mo · Unlimited</th><th>€20/mo · Priority</th></tr>
+    <tr><td>rate</td><td>rate-limited</td><td>fair-use unlimited</td><td>fair-use unlimited + priority queue</td></tr>
+    <tr><td>auth</td><td>none / IP</td><td>API key</td><td>API key</td></tr>
+    <tr><td>model</td><td>Qwen3-Coder-30B · CPU</td><td><span class="on">Qwen3-Coder-Next-80B · H200</span></td><td><span class="on">Qwen3-Coder-Next-80B · H200</span> + priority</td></tr>
+    <tr><td>your data</td><td class="warn">→ public corpus (opt-out)</td><td>private (opt-in for −€3)</td><td>private (opt-in for −€3)</td></tr>
+  </table>
+  <p>
+    <a class="btn" href="https://buy.stripe.com/14AaEX6w55RPgg5aNI6Na00">Subscribe · €10 Unlimited →</a>
+    <a class="btn alt" href="https://buy.stripe.com/eVqeVd8Ed4NLfc1bRM6Na01">Subscribe · €20 Priority →</a>
+  </p>
+  <p class="note">Prices are VAT-inclusive — you pay exactly €10 or €20. EU businesses: enter your VAT ID
+  at checkout for reverse-charge (no VAT added).</p>
+
+  <h2>Getting &amp; using your key</h2>
+  <p>Subscribe via a link above → complete Stripe checkout with any card → you're
+  redirected to your <b>account page</b>, which shows your API key (format
+  <code>vaked_sk_…</code>). Treat it like a password. Then send it as a bearer token:</p>
+  <pre>curl https://178-156-242-147.sslip.io/v1/chat/completions \
+  -H "Authorization: Bearer vaked_sk_YOUR_KEY" \
+  -d '{"model":"qwen3-coder:30b","messages":[{"role":"user","content":"refactor this"}]}'</pre>
+  <p class="note">Premium (Priority tier) routes under <code>/v1/premium/*</code>. A non-Priority key there
+  returns <code>403</code>.</p>
+
+  <h2>Request schema (OpenAPI)</h2>
+  <p>Copy-pastable OpenAPI 3.1 for the chat endpoint:</p>
+  <pre>{
+  "openapi": "3.1.0",
+  "info": { "title": "Vaked Coding Inference", "version": "1.0.0" },
+  "servers": [{ "url": "https://coder.vaked.dev/v1" }],
+  "paths": {
+    "/chat/completions": {
+      "post": {
+        "summary": "Chat completion — free tier (no key). Paid: /premium/chat/completions with Bearer vaked_sk_…",
+        "requestBody": { "required": true, "content": { "application/json": { "schema": {
+          "type": "object",
+          "required": ["messages"],
+          "properties": {
+            "model":       { "type": "string",  "example": "qwen3-coder" },
+            "messages":    { "type": "array", "items": { "type": "object",
+              "required": ["role","content"],
+              "properties": {
+                "role":    { "type": "string", "enum": ["system","user","assistant"] },
+                "content": { "type": "string" } } } },
+            "max_tokens":  { "type": "integer", "default": 512 },
+            "temperature": { "type": "number",  "default": 0.7 },
+            "stream":      { "type": "boolean", "default": false }
+          } } } } },
+        "responses": { "200": { "description": "OpenAI-compatible chat completion" } }
+      }
+    }
+  }
+}</pre>
+
+  <h2>Dogfeed — opt out (free) / opt in (paid)</h2>
+  <p>The corpus is <a href="https://huggingface.co/datasets/PeetPedro/ultrawhale-dogfood">ultrawhale-dogfood</a>,
+  and the generator is open source:
+  <a href="https://github.com/peterlodri-sec/ultrameshai">github.com/peterlodri-sec/ultrameshai</a>.</p>
+  <p class="warn">Honest state: right now the corpus is fed by our own <b>generation loop</b>
+  (the model producing coding Q&amp;A on seed topics) — <b>not</b> by tapping your traffic. So free
+  conversations aren't being published yet. When free-traffic capture goes live, opt out per request:</p>
+  <pre>curl https://coder.vaked.dev/v1/chat/completions \
+  -H 'X-Vaked-Dogfeed: off' \
+  -d '{"messages":[{"role":"user","content":"…"}]}'</pre>
+  <p><b>Paid opt-in</b> (private by default): after subscribing you're redirected to your account
+  page — the dogfeed checkbox there controls whether your conversations contribute to the corpus
+  (opting in earns <span class="on">−€3/mo</span>).</p>
+
+  <h2>Models</h2>
+  <div class="card">
+    <div class="row"><span class="k">free · CPU</span><span class="v">Qwen3-Coder-30B-A3B · ~19 tok/s</span></div>
+    <div class="row"><span class="k">paid · H200</span><span class="v"><span class="on">Qwen3-Coder-Next-80B-FP8</span> (Apache-2.0) · ~60 tok/s</span></div>
+    <div class="row"><span class="k">priority · future</span><span class="v">Qwen3-Coder-480B — the biggest, when multi-GPU is justified</span></div>
+  </div>
+
+  <h2>Fair use &amp; the dogfeed bargain</h2>
+  <p>"Unlimited" means <b>fair-use</b> unlimited — full speed for normal heavy use;
+  the abusive extreme is throttled, never cut. The honest bargain, stated plainly:</p>
+  <ul>
+    <li><b>Free</b> — your conversations, with personal information scrubbed out, become
+    <a href="https://huggingface.co/datasets/PeetPedro/ultrawhale-dogfood">open training data</a>.
+    You pay with data. (You can opt out.)</li>
+    <li><b>Paid</b> — private by default. If you <i>choose</i> to contribute to the corpus,
+    you get <span class="on">−€3/mo</span>, because you're feeding what makes the model cheaper.</li>
+  </ul>
+  <p class="warn">PII scrubbing is best-effort — never paste live secrets, tokens, or credentials into any
+  prompt on the free tier.</p>
+
+  <h2>Free vs paid — what actually differs</h2>
+  <p>It's a model ladder plus terms:</p>
+  <ul>
+    <li><b>Model</b> — free runs <b>Qwen3-Coder-30B</b> (a real dedicated coder); paid upgrades to <b>Qwen3-Coder-Next-80B</b> on an H200 (bigger, faster).</li>
+    <li><b>Privacy</b> — free conversations feed the public corpus (opt-out); paid are private (opt-in for −€3).</li>
+    <li><b>Priority &amp; limits</b> — free is rate-limited; paid is fair-use-unlimited, and Priority (€20) jumps the queue.</li>
+  </ul>
+
+  <h2>Honest state</h2>
+  <p>Live today: <span class="on">free = Qwen3-Coder-30B on CPU</span> (~19 tok/s, keyless,
+  with a 65s shared Redis cache); <span class="on">paid = Qwen3-Coder-Next-80B on an H200</span>
+  (~60 tok/s) at <code>/v1/premium</code>. Honest caveats: <b>one H200 serves one model</b>,
+  so a bigger "best" model for Priority (e.g. Qwen3-Coder-480B) and putting the free 30B on
+  its own GPU both need <b>more GPUs — not provisioned yet</b>. The per-tier rate limiter and
+  usage-based autoscaling aren't built yet either. This page will always say what is real. 🜂</p>
+
+  <footer>
+    <a href="/">home</a> · <a href="/privacy">privacy</a> · <a href="/blog">almanac</a> ·
+    <a href="https://vaked.dev">vaked.dev</a><br>
+    🜂 AHOGY A DOLGOK VANNAK — as things are. entropy cannot lie.
+    <div class="constellation">
+      <b>constellation</b>
+      <a href="https://tailscope.io">tailscope.io</a> ·
+      <a href="https://rustybox.io">rustybox.io</a> ·
+      <a href="https://vaked.dev">vaked.dev</a> ·
+      <a href="https://pocoo.vaked.dev">pocoo.vaked.dev</a>
+      <span class="sep">· github ·</span>
+      <a href="https://github.com/entropy-om/entheai">entheai</a> ·
+      <a href="https://github.com/peterlodri-sec/vaked-infra">vaked-infra</a> ·
+      <a href="https://github.com/peterlodri-sec/vaked-almanac">vaked-almanac</a>
+    </div>
+  </footer>
+</div>
+</body>
+</html>

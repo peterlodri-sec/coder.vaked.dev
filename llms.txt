@@ -1,0 +1,32 @@
+# Vaked — coding inference (coder.vaked.dev)
+
+> An open, honest, OpenAI-compatible coding-inference service. A real free tier
+> (no key) plus paid tiers. Every response tells the truth about what it did with
+> your words. AHOGY A DOLGOK VANNAK — as things are, nothing more, nothing less.
+
+## Tiers (a model ladder)
+- Free — Qwen3-Coder-30B (dedicated coder). No key, rate-limited. Conversations,
+  PII-scrubbed, feed the public dogfeed corpus (opt-out).
+- €10 Unlimited — Qwen3-Coder-Next-80B on an H200. Private, fair-use-unlimited.
+- €20 Priority — Qwen3-Coder-Next-80B on an H200 + priority queue. Private.
+
+## API
+- Base URL: https://coder.vaked.dev/v1  (OpenAI-compatible)
+- Free:  POST /v1/chat/completions           (no key)
+- Paid:  POST /v1/premium/chat/completions   (Authorization: Bearer vaked_sk_…)
+- Models list: GET /v1/models
+
+## Docs
+- Usage guide: https://coder.vaked.dev/docs
+- Privacy: https://coder.vaked.dev/privacy
+- Daily usage almanac (metadata only): https://coder.vaked.dev/blog
+- For AI coding agents: https://coder.vaked.dev/AGENTS.md
+
+## The bargain
+Free conversations (PII-scrubbed) become open training data:
+https://huggingface.co/datasets/PeetPedro/ultrawhale-dogfood
+Pay €10 for privacy, or pay with data to feed the commons. Entropy cannot lie.
+
+## Ecosystem
+- entheai (coding agent that defaults to this node): https://github.com/entropy-om/entheai
+- vaked: https://vaked.dev · pocoo: https://pocoo.vaked.dev

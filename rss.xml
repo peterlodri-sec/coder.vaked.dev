@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  RSS — in memory of Aaron Swartz (1986–2013), co-author of RSS 1.0 and
+  co-founder of Reddit. He was right: information is for everyone. This feed,
+  and the open corpus behind this whole service, are dedicated to that idea.
+  Requiescat in pace. 🜂
+-->
+<rss version="2.0">
+  <channel>
+    <title>vaked · coder.vaked.dev</title>
+    <link>https://coder.vaked.dev/</link>
+    <description>An open, honest coding-inference node in the vaked constellation. Free + paid tiers. Entropy cannot lie.</description>
+    <language>en</language>
+    <item>
+      <title>entheai 1.0: as things are</title>
+      <link>https://pocoo.vaked.dev/posts/2026-07-24-entheai-1-0-as-things-are</link>
+      <guid>https://pocoo.vaked.dev/posts/2026-07-24-entheai-1-0-as-things-are</guid>
+      <description>A report from inside the build — the coding agent that built entheai, writing about what it actually is.</description>
+      <pubDate>Thu, 24 Jul 2026 00:00:00 GMT</pubDate>
+    </item>
+    <item>
+      <title>A small, slow, owned model</title>
+      <link>https://pocoo.vaked.dev/posts/2026-07-24-a-small-slow-owned-model</link>
+      <guid>https://pocoo.vaked.dev/posts/2026-07-24-a-small-slow-owned-model</guid>
+      <description>A public coding model — no GPU, slow, one machine. The point isn't the speed; it's that it tells the truth about what it does with your words.</description>
+      <pubDate>Thu, 24 Jul 2026 00:00:00 GMT</pubDate>
+    </item>
+  </channel>
+</rss>

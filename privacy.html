@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<meta name="theme-color" content="#070b16">
+<title>privacy policy · vaked inference</title>
+<meta name="description" content="How the vaked inference node handles your data — stated plainly, not buried.">
+<style>
+  :root{--bg:#070b16;--surface:#0a0a14;--card:#14141f;--fg:#e0e8f5;--accent:#00d4ff;--green:#00e660;--dim:#6878a0;--border:#26304a;--warn:#ffb020}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--fg);font-family:ui-monospace,SFMono-Regular,'SF Mono',Consolas,monospace;line-height:1.6;font-size:15px;
+    background-image:radial-gradient(circle at 20% -10%,rgba(0,212,255,.06),transparent 40%),radial-gradient(circle at 90% 0%,rgba(0,230,96,.05),transparent 35%)}
+  .wrap{max-width:760px;margin:0 auto;padding:64px 24px 80px}
+  .glyph{color:var(--accent);font-size:34px;letter-spacing:2px}
+  h1{font-size:26px;margin:14px 0 4px;font-weight:600}
+  .tagline{color:var(--dim);margin:0 0 24px}
+  .card{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:18px 22px;margin:16px 0}
+  .row{display:flex;justify-content:space-between;gap:12px;padding:6px 0;border-bottom:1px dashed var(--border)}
+  .row:last-child{border-bottom:none}.k{color:var(--dim)}.v{color:var(--fg)}
+  h2{font-size:14px;text-transform:uppercase;letter-spacing:1.5px;color:var(--accent);margin:32px 0 8px}
+  a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
+  code{color:var(--green)}.warn{color:var(--warn)}.note{color:var(--dim);font-size:13px}
+  ul{padding-left:20px}li{margin:4px 0}
+  footer{margin-top:48px;color:var(--dim);font-size:13px;border-top:1px solid var(--border);padding-top:18px}
+  /* low-overhead LLM-inference background: drifting token/attention motes */
+  #nf{position:fixed;inset:0;width:100%;height:100%;z-index:-1;opacity:.4;pointer-events:none}
+  @media (prefers-reduced-motion:reduce){#nf{opacity:.26}}
+  /* footer constellation: sibling sites + repos, understated */
+  .constellation{margin-top:12px;font-size:12px;color:var(--dim);line-height:1.9;word-break:break-word}
+  .constellation b{color:var(--dim);font-weight:600;letter-spacing:.4px}
+  .constellation a{color:var(--dim)}
+  .constellation a:hover{color:var(--accent)}
+  .constellation .sep{opacity:.55}
+</style>
+</head>
+<body>
+<canvas id="nf" aria-hidden="true"></canvas>
+<script>
+/* vaked neural-field — drifting token/attention motes. self-contained, low-overhead,
+   ~30fps cap, pauses when hidden, honors prefers-reduced-motion. no external assets. */
+(function(){
+  var c=document.getElementById('nf'); if(!c||!c.getContext){return;}
+  var x=c.getContext('2d');
+  var reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches;
+  var DPR=Math.min(window.devicePixelRatio||1,1.75);
+  var CY='0,212,255', GR='0,230,96', N=34, LINK=118;
+  var W=0,H=0,pts=[],raf=0,last=0,run=false;
+  function rnd(a,b){return a+Math.random()*(b-a);}
+  function size(){
+    W=c.clientWidth; H=c.clientHeight;
+    c.width=Math.max(1,Math.round(W*DPR)); c.height=Math.max(1,Math.round(H*DPR));
+    x.setTransform(DPR,0,0,DPR,0,0);
+  }
+  function build(){
+    pts=[];
+    for(var i=0;i<N;i++){
+      var g=Math.random()<0.26;
+      pts.push({x:rnd(0,W),y:rnd(0,H),vx:rnd(-0.10,0.26),vy:rnd(-0.22,0.05),
+                r:rnd(0.8,2.0),c:g?GR:CY,p:Math.random()*6.283});
+    }
+  }
+  function stepDraw(){
+    x.clearRect(0,0,W,H);
+    var i,j;
+    for(i=0;i<N;i++){var p=pts[i];
+      p.x+=p.vx; p.y+=p.vy; p.p+=0.010;
+      if(p.x<-24){p.x=W+24;} else if(p.x>W+24){p.x=-24;}
+      if(p.y<-24){p.y=H+24;} else if(p.y>H+24){p.y=-24;}
+    }
+    for(i=0;i<N;i++){var a=pts[i];
+      for(j=i+1;j<N;j++){var b=pts[j];
+        var dx=a.x-b.x, dy=a.y-b.y, d2=dx*dx+dy*dy;
+        if(d2<LINK*LINK){
+          var t=1-Math.sqrt(d2)/LINK;
+          x.strokeStyle='rgba('+CY+','+(t*0.16).toFixed(3)+')';
+          x.lineWidth=0.6;
+          x.beginPath(); x.moveTo(a.x,a.y); x.lineTo(b.x,b.y); x.stroke();
+        }
+      }
+    }
+    x.shadowBlur=6;
+    for(i=0;i<N;i++){var q=pts[i];
+      var al=(0.28+0.42*(0.5+0.5*Math.sin(q.p))).toFixed(3);
+      x.fillStyle='rgba('+q.c+','+al+')';
+      x.shadowColor='rgba('+q.c+',0.85)';
+      x.beginPath(); x.arc(q.x,q.y,q.r,0,6.283); x.fill();
+    }
+    x.shadowBlur=0;
+  }
+  function frame(ts){
+    if(!run){return;}
+    raf=requestAnimationFrame(frame);
+    if(ts-last<33){return;}   /* ~30fps cap */
+    last=ts; stepDraw();
+  }
+  function start(){ if(run||reduce){return;} run=true; last=0; raf=requestAnimationFrame(frame); }
+  function stop(){ run=false; if(raf){cancelAnimationFrame(raf);} raf=0; }
+  size(); build();
+  if(reduce){ stepDraw(); } else { start(); }   /* reduced-motion: one static frame */
+  window.addEventListener('resize',function(){ size(); if(reduce){stepDraw();} },{passive:true});
+  document.addEventListener('visibilitychange',function(){ document.hidden?stop():start(); });
+})();
+</script>
+<div class="wrap">
+  <div class="glyph">🜂</div>
+  <h1>privacy policy</h1>
+  <p class="tagline">stated plainly, not buried · <a href="/">home</a> · <a href="/docs">usage guide</a></p>
+
+  <p>This is the whole bargain on one page. The core of it is on the front page too,
+  on purpose: <b>free conversations feed a public corpus; paid conversations stay
+  private.</b> Everything below is the detail.</p>
+
+  <h2>Who runs this</h2>
+  <div class="card">
+    <div class="row"><span class="k">controller</span><span class="v">Peter Lodri EV</span></div>
+    <div class="row"><span class="k">address</span><span class="v">2800 Tatabánya, Szőlődomb utca 77, Hungary</span></div>
+    <div class="row"><span class="k">EU VAT</span><span class="v">HU69757200</span></div>
+    <div class="row"><span class="k">contact</span><span class="v"><a href="mailto:peter.lodri@gmail.com">peter.lodri@gmail.com</a></span></div>
+  </div>
+
+  <h2>What we collect</h2>
+  <ul>
+    <li><b>Your prompts &amp; the model's replies</b> — to actually serve inference, and (free tier) to build the open corpus.</li>
+    <li><b>Usage metadata</b> — timestamps, token counts, model, tier, coarse rate-limit signals. Used to run, secure, and report on the service (see the <a href="/blog">almanac</a>).</li>
+    <li><b>Account &amp; billing</b> — for paid tiers: your email and subscription status. Card data is handled entirely by <b>Stripe</b>; we never see or store card numbers.</li>
+  </ul>
+
+  <h2>The dogfeed bargain (the important part)</h2>
+  <ul>
+    <li><b>Free tier (design):</b> free conversations are <i>intended</i> to feed the public
+    <a href="https://huggingface.co/datasets/PeetPedro/ultrawhale-dogfood">ultrawhale-dogfood</a>
+    corpus, PII-scrubbed. <span class="warn">Honest state: free-traffic capture isn't live yet</span> —
+    the corpus is currently fed by our own generation loop, not by tapping your prompts. When capture
+    goes live you'll opt out per request (<code>X-Vaked-Dogfeed: off</code>).</li>
+    <li><b>Paid tiers:</b> <b>private by default.</b> Nothing is published unless you explicitly opt in
+    (which earns −€3/mo).</li>
+  </ul>
+  <p class="warn">PII scrubbing is best-effort automation, not a guarantee. Never paste live secrets,
+  tokens, passwords, or another person's personal data into a free-tier prompt.</p>
+
+  <h2>Legal basis (GDPR)</h2>
+  <ul>
+    <li><b>Contract</b> (Art. 6(1)(b)) — running your paid subscription and serving your requests.</li>
+    <li><b>Consent</b> (Art. 6(1)(a)) — publishing conversations to the public corpus (free-tier default, revocable by opting out; paid opt-in).</li>
+    <li><b>Legitimate interest</b> (Art. 6(1)(f)) — keeping the node up, secure, and abuse-free.</li>
+  </ul>
+
+  <h2>Who else touches the data</h2>
+  <div class="card">
+    <div class="row"><span class="k">Stripe</span><span class="v">payments &amp; invoicing (card data, billing)</span></div>
+    <div class="row"><span class="k">Hetzner</span><span class="v">server hosting (the node runs in Ashburn, US)</span></div>
+    <div class="row"><span class="k">Hugging Face</span><span class="v">hosts the public corpus &amp; models</span></div>
+    <div class="row"><span class="k">OpenRouter</span><span class="v">model calls in the corpus-processing pipeline</span></div>
+  </div>
+  <p class="note">International transfer: the node currently runs in the United States. By using it you
+  accept that your requests are processed there. EU-region hosting is on the roadmap.</p>
+
+  <h2>Retention</h2>
+  <p>Once a free-tier conversation is PII-scrubbed and published, it is public and
+  permanent by design. Un-published raw logs are kept only as long as needed to run
+  and secure the service, then discarded. Billing records are kept as long as tax law
+  requires.</p>
+
+  <h2>Your rights</h2>
+  <p>You may request access, correction, deletion, a copy (portability), or object to
+  processing, and withdraw consent at any time — email the contact above. Note the one
+  honest limit: data <i>already published</i> to the open corpus cannot be recalled from
+  everyone who copied it, though we will remove it from the dataset we publish.</p>
+
+  <h2>Security</h2>
+  <p>TLS everywhere (Let's Encrypt); the box is firewalled to SSH/HTTP/HTTPS only; API
+  keys live in an access-restricted store on the box (readable only by the service user);
+  the Stripe payment webhook is cryptographically signature-verified; and the box never
+  holds the Stripe secret key — only the webhook signing secret.</p>
+
+  <footer>
+    <a href="/">home</a> · <a href="/docs">usage guide</a> · <a href="https://vaked.dev">vaked.dev</a><br>
+    Last updated 2026-07-24 · 🜂 AHOGY A DOLGOK VANNAK — as things are. entropy cannot lie.
+    <div class="constellation">
+      <b>constellation</b>
+      <a href="https://tailscope.io">tailscope.io</a> ·
+      <a href="https://rustybox.io">rustybox.io</a> ·
+      <a href="https://vaked.dev">vaked.dev</a> ·
+      <a href="https://pocoo.vaked.dev">pocoo.vaked.dev</a>
+      <span class="sep">· github ·</span>
+      <a href="https://github.com/entropy-om/entheai">entheai</a> ·
+      <a href="https://github.com/peterlodri-sec/vaked-infra">vaked-infra</a> ·
+      <a href="https://github.com/peterlodri-sec/vaked-almanac">vaked-almanac</a>
+    </div>
+  </footer>
+</div>
+</body>
+</html>

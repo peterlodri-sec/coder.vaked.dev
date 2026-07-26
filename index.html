@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<meta name="theme-color" content="#070b16">
+<title>VAKED — honest coding inference · free + €10/€20 tiers</title>
+<meta name="description" content="An open coding model on an OpenAI-compatible API. Free tier (no key), €10 unlimited, €20 priority — GPU-backed Qwen3-Coder-Next. Honest about what it does with your words. Entropy cannot lie.">
+<link rel="canonical" href="https://coder.vaked.dev/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://coder.vaked.dev/">
+<meta property="og:title" content="VAKED — honest coding inference">
+<meta property="og:description" content="Open coding model, OpenAI-compatible. Free + €10 unlimited + €20 priority (GPU-backed). Honest by design.">
+<meta property="og:image" content="https://coder.vaked.dev/og-coder.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="VAKED — honest coding inference">
+<meta name="twitter:description" content="Open coding model, OpenAI-compatible. Free + €10 unlimited + €20 priority (GPU-backed). Honest by design.">
+<meta name="twitter:image" content="https://coder.vaked.dev/og-coder.png">
+<link rel="alternate" type="application/rss+xml" title="vaked" href="/rss.xml">
+<link rel="sitemap" type="application/xml" href="/sitemap.xml">
+<style>
+  :root{
+    --bg:#070b16; --surface:#0a0a14; --card:#14141f; --fg:#e0e8f5;
+    --accent:#00d4ff; --green:#00e660; --dim:#6878a0; --border:#26304a; --warn:#ffb020;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; background:var(--bg); color:var(--fg);
+    font-family:ui-monospace,SFMono-Regular,'SF Mono',Consolas,monospace;
+    line-height:1.6; font-size:15px;
+    background-image:radial-gradient(circle at 20% -10%, rgba(0,212,255,.06), transparent 40%),
+                     radial-gradient(circle at 90% 0%, rgba(0,230,96,.05), transparent 35%);
+  }
+  .wrap{max-width:760px; margin:0 auto; padding:64px 24px 80px}
+  .glyph{color:var(--accent); font-size:34px; letter-spacing:2px}
+  h1{font-size:26px; margin:14px 0 4px; font-weight:600}
+  .tagline{color:var(--dim); margin:0 0 14px}
+  .nav{margin:0 0 30px; font-size:13px; color:var(--dim)}
+  .nav a{color:var(--dim)} .nav a:hover{color:var(--accent)}
+  .card{background:var(--card); border:1px solid var(--border); border-radius:10px; padding:20px 22px; margin:16px 0}
+  .row{display:flex; justify-content:space-between; gap:12px; padding:6px 0; border-bottom:1px dashed var(--border)}
+  .row:last-child{border-bottom:none}
+  .k{color:var(--dim)} .v{color:var(--fg)} .on{color:var(--green)}
+  h2{font-size:14px; text-transform:uppercase; letter-spacing:1.5px; color:var(--accent); margin:34px 0 10px}
+  pre{background:var(--surface); border:1px solid var(--border); border-radius:8px; padding:14px 16px; overflow-x:auto; font-size:13px; color:var(--fg)}
+  code{color:var(--green)}
+  a{color:var(--accent); text-decoration:none} a:hover{text-decoration:underline}
+  .btn{display:inline-block;background:var(--accent);color:#06121a;font-weight:600;padding:10px 16px;border-radius:8px;margin:6px 10px 6px 0}
+  .btn:hover{text-decoration:none;filter:brightness(1.12)}
+  .btn.alt{background:var(--green)}
+  .note{color:var(--dim); font-size:13px; margin-top:8px}
+  .warn{color:var(--warn)}
+  footer{margin-top:48px; color:var(--dim); font-size:13px; border-top:1px solid var(--border); padding-top:18px}
+  .pulse{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 8px var(--green);animation:b 2s infinite}
+  @keyframes b{0%,100%{opacity:1}50%{opacity:.4}}
+  /* low-overhead LLM-inference background: drifting token/attention motes */
+  #nf{position:fixed;inset:0;width:100%;height:100%;z-index:-1;opacity:.4;pointer-events:none}
+  @media (prefers-reduced-motion:reduce){#nf{opacity:.26}}
+  /* footer constellation: sibling sites + repos, understated */
+  .constellation{margin-top:12px;font-size:12px;color:var(--dim);line-height:1.9;word-break:break-word}
+  .constellation b{color:var(--dim);font-weight:600;letter-spacing:.4px}
+  .constellation a{color:var(--dim)}
+  .constellation a:hover{color:var(--accent)}
+  .constellation .sep{opacity:.55}
+</style>
+</head>
+<body>
+<canvas id="nf" aria-hidden="true"></canvas>
+<script>
+/* vaked neural-field — drifting token/attention motes. self-contained, low-overhead,
+   ~30fps cap, pauses when hidden, honors prefers-reduced-motion. no external assets. */
+(function(){
+  var c=document.getElementById('nf'); if(!c||!c.getContext){return;}
+  var x=c.getContext('2d');
+  var reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches;
+  var DPR=Math.min(window.devicePixelRatio||1,1.75);
+  var CY='0,212,255', GR='0,230,96', N=34, LINK=118;
+  var W=0,H=0,pts=[],raf=0,last=0,run=false;
+  function rnd(a,b){return a+Math.random()*(b-a);}
+  function size(){
+    W=c.clientWidth; H=c.clientHeight;
+    c.width=Math.max(1,Math.round(W*DPR)); c.height=Math.max(1,Math.round(H*DPR));
+    x.setTransform(DPR,0,0,DPR,0,0);
+  }
+  function build(){
+    pts=[];
+    for(var i=0;i<N;i++){
+      var g=Math.random()<0.26;
+      pts.push({x:rnd(0,W),y:rnd(0,H),vx:rnd(-0.10,0.26),vy:rnd(-0.22,0.05),
+                r:rnd(0.8,2.0),c:g?GR:CY,p:Math.random()*6.283});
+    }
+  }
+  function stepDraw(){
+    x.clearRect(0,0,W,H);
+    var i,j;
+    for(i=0;i<N;i++){var p=pts[i];
+      p.x+=p.vx; p.y+=p.vy; p.p+=0.010;
+      if(p.x<-24){p.x=W+24;} else if(p.x>W+24){p.x=-24;}
+      if(p.y<-24){p.y=H+24;} else if(p.y>H+24){p.y=-24;}
+    }
+    for(i=0;i<N;i++){var a=pts[i];
+      for(j=i+1;j<N;j++){var b=pts[j];
+        var dx=a.x-b.x, dy=a.y-b.y, d2=dx*dx+dy*dy;
+        if(d2<LINK*LINK){
+          var t=1-Math.sqrt(d2)/LINK;
+          x.strokeStyle='rgba('+CY+','+(t*0.16).toFixed(3)+')';
+          x.lineWidth=0.6;
+          x.beginPath(); x.moveTo(a.x,a.y); x.lineTo(b.x,b.y); x.stroke();
+        }
+      }
+    }
+    x.shadowBlur=6;
+    for(i=0;i<N;i++){var q=pts[i];
+      var al=(0.28+0.42*(0.5+0.5*Math.sin(q.p))).toFixed(3);
+      x.fillStyle='rgba('+q.c+','+al+')';
+      x.shadowColor='rgba('+q.c+',0.85)';
+      x.beginPath(); x.arc(q.x,q.y,q.r,0,6.283); x.fill();
+    }
+    x.shadowBlur=0;
+  }
+  function frame(ts){
+    if(!run){return;}
+    raf=requestAnimationFrame(frame);
+    if(ts-last<33){return;}   /* ~30fps cap */
+    last=ts; stepDraw();
+  }
+  function start(){ if(run||reduce){return;} run=true; last=0; raf=requestAnimationFrame(frame); }
+  function stop(){ run=false; if(raf){cancelAnimationFrame(raf);} raf=0; }
+  size(); build();
+  if(reduce){ stepDraw(); } else { start(); }   /* reduced-motion: one static frame */
+  window.addEventListener('resize',function(){ size(); if(reduce){stepDraw();} },{passive:true});
+  document.addEventListener('visibilitychange',function(){ document.hidden?stop():start(); });
+})();
+</script>
+<div class="wrap">
+  <div class="glyph">🜂</div>
+  <h1>vaked inference node</h1>
+  <p class="tagline">honest, open coding inference — a real free model, GPU-fast paid tiers, and the truth about what it does with your words</p>
+  <nav class="nav">
+    <a href="#tiers">pricing</a> · <a href="/docs">docs</a> · <a href="/blog">almanac</a> ·
+    <a href="/privacy">privacy</a> · <a href="/thanks">thanks</a> ·
+    <a href="https://riva.vaked.dev">riva</a> · <a href="https://vaked.dev">vaked.dev</a>
+  </nav>
+
+  <div class="card">
+    <div class="row"><span class="k">status</span><span class="v"><span class="pulse"></span> <span class="on">flowing</span></span></div>
+    <div class="row"><span class="k">free</span><span class="v" id="model">Qwen3-Coder-30B · CPU · ~19 tok/s</span></div>
+    <div class="row"><span class="k">paid</span><span class="v"><span class="on">Qwen3-Coder-Next-80B · H200</span> · ~60 tok/s</span></div>
+    <div class="row"><span class="k">free cache</span><span class="v">65s shared (Redis)</span></div>
+    <div class="row"><span class="k">api</span><span class="v">OpenAI-compatible</span></div>
+  </div>
+
+  <h2>Quickstart</h2>
+  <div class="card">
+    <p><b>1 · Free, no key</b> — point any OpenAI-compatible client at <code>https://coder.vaked.dev/v1</code>:</p>
+    <pre>curl https://coder.vaked.dev/v1/chat/completions \
+  -d '{"model":"qwen3-coder:30b","messages":[{"role":"user","content":"quicksort in rust"}]}'</pre>
+    <p><b>2 · Go fast (paid)</b> — <a href="https://buy.stripe.com/14AaEX6w55RPgg5aNI6Na00">subscribe (€10)</a>, get your
+    <code>vaked_sk_…</code> key, and hit the GPU-backed model:</p>
+    <pre>curl https://coder.vaked.dev/v1/premium/chat/completions \
+  -H "Authorization: Bearer vaked_sk_YOUR_KEY" \
+  -d '{"model":"qwen3-coder-next","messages":[{"role":"user","content":"refactor this"}]}'</pre>
+    <p class="note">Free = CPU, ~19 tok/s, shared. Paid = <span class="on">Qwen3-Coder-Next on an H200, ~60+ tok/s</span>.
+    Full <a href="/docs">usage guide</a>.</p>
+  </div>
+
+  <h2>What this is</h2>
+  <p>An honest, public, open-model inference endpoint. <b>Free runs Qwen3-Coder-30B</b>
+  (a real dedicated coder, ~19 tok/s on CPU); paid tiers upgrade to
+  <b>Qwen3-Coder-Next-80B on an H200</b> (~60 tok/s). It is part of a small constellation
+  of nodes that generate and serve open knowledge. <span class="warn">The free tier is
+  public and unauthenticated</span> — use it kindly.</p>
+
+  <h2>Use it</h2>
+  <pre>curl https://178-156-242-147.sslip.io/v1/chat/completions \
+  -H 'Content-Type: application/json' \
+  -d '{
+    "model": "qwen3-coder:30b",
+    "messages": [{"role":"user","content":"Write quicksort in Rust."}]
+  }'</pre>
+  <p class="note">Drop-in for any OpenAI client — set the base URL to
+  <code>https://178-156-242-147.sslip.io/v1</code> and the model above. No key required.</p>
+
+  <h2 id="tiers">Tiers</h2>
+  <div class="card">
+    <div class="row"><span class="k">free</span><span class="v">rate-limited · no key · <span class="warn">conversations feed the public corpus (opt-out)</span></span></div>
+    <div class="row"><span class="k">€10/mo · unlimited</span><span class="v"><span class="on">fair-use unlimited</span> · private by default</span></div>
+    <div class="row"><span class="k">€20/mo · priority</span><span class="v"><span class="on">priority queue</span> · premium model on request</span></div>
+  </div>
+  <p>
+    <a class="btn" href="https://buy.stripe.com/14AaEX6w55RPgg5aNI6Na00">Subscribe · €10 Unlimited →</a>
+    <a class="btn alt" href="https://buy.stripe.com/eVqeVd8Ed4NLfc1bRM6Na01">Subscribe · €20 Priority →</a>
+  </p>
+  <p class="note">Prices are VAT-inclusive — you pay exactly €10 or €20. After checkout you're handed an
+    API key. Opt in to the public dogfeed corpus from your account page for <span class="on">−€3/mo</span>.
+    Details: <a href="/docs">usage guide</a> · <a href="/privacy">privacy</a>.</p>
+
+  <h2>Why it exists</h2>
+  <p>Because a model you can point at, read the weights of, and run on hardware you
+  hold is different from one you rent. This one is small and slow and owned. The
+  larger argument lives at <a href="https://vaked.dev">vaked.dev</a> and
+  <a href="https://github.com/entropy-om/entheai">entheai</a>.</p>
+
+  <h2>Support</h2>
+  <p>The free tier is real compute paid out of pocket. If it's useful, sponsoring keeps the
+  lights on and the free node fast &mdash; <a href="https://github.com/sponsors/peterlodri-sec">github.com/sponsors/peterlodri-sec</a>. 🜂</p>
+
+  <h2>Elsewhere</h2>
+  <p class="note">Other things in the orbit:
+  <a href="https://entropy-om.org">entropy-om.org</a> ·
+  <a href="https://peterl.dev">peterl.dev</a> ·
+  <a href="https://dyad-garden.io">dyad-garden.io</a> ·
+  <a href="https://rustybox.io">rustybox.io</a></p>
+
+  <footer>
+    <a href="/docs">usage guide</a> · <a href="/privacy">privacy</a> · <a href="/blog">almanac</a> ·
+    <a href="https://pocoo.vaked.dev">pocoo.vaked.dev</a><br>
+    part of the vaked constellation · 🜂 AHOGY A DOLGOK VANNAK — as things are. entropy cannot lie.
+    <div class="constellation">
+      <b>constellation</b>
+      <a href="https://tailscope.io">tailscope.io</a> ·
+      <a href="https://rustybox.io">rustybox.io</a> ·
+      <a href="https://vaked.dev">vaked.dev</a> ·
+      <a href="https://pocoo.vaked.dev">pocoo.vaked.dev</a>
+      <span class="sep">· github ·</span>
+      <a href="https://github.com/entropy-om/entheai">entheai</a> ·
+      <a href="https://github.com/peterlodri-sec/vaked-infra">vaked-infra</a> ·
+      <a href="https://github.com/peterlodri-sec/vaked-almanac">vaked-almanac</a>
+    </div>
+  </footer>
+</div>
+</body>
+</html>

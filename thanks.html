@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<title>acknowledgements · vaked</title>
+<meta name="description" content="The open-source this whole service stands on — named, with thanks.">
+<link rel="canonical" href="https://coder.vaked.dev/thanks">
+<link rel="alternate" type="application/rss+xml" href="/rss.xml">
+<style>
+  :root{--bg:#070b16;--surface:#0a0a14;--card:#14141f;--fg:#e0e8f5;--accent:#00d4ff;--green:#00e660;--dim:#6878a0;--border:#26304a}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--fg);font-family:ui-monospace,SFMono-Regular,Menlo,monospace;line-height:1.6;font-size:15px;
+    background-image:radial-gradient(circle at 20% -10%,rgba(0,212,255,.06),transparent 40%),radial-gradient(circle at 90% 0%,rgba(0,230,96,.05),transparent 35%)}
+  .wrap{max-width:760px;margin:0 auto;padding:64px 24px 80px}
+  .glyph{color:var(--accent);font-size:34px;letter-spacing:2px}
+  h1{font-size:26px;margin:14px 0 4px}
+  .tagline{color:var(--dim);margin:0 0 28px}
+  h2{font-size:14px;text-transform:uppercase;letter-spacing:1.5px;color:var(--accent);margin:32px 0 8px}
+  a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
+  .t{margin:10px 0;padding-left:14px;border-left:2px solid var(--border)}
+  .t b{color:var(--fg)}.t span{color:var(--dim)}
+  footer{margin-top:48px;color:var(--dim);font-size:13px;border-top:1px solid var(--border);padding-top:18px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="glyph">🜂</div>
+  <h1>acknowledgements</h1>
+  <p class="tagline">This whole surface stands on open source. Named, with thanks — because that's the honest thing.</p>
+
+  <h2>Infrastructure</h2>
+  <div class="t"><b><a href="https://caddyserver.com">Caddy</a></b> — <span>automatic HTTPS and a reverse proxy that just works; it fronts every request here.</span></div>
+  <div class="t"><b><a href="https://letsencrypt.org">Let's Encrypt</a></b> — <span>free TLS for everyone. The reason <code>https</code> on a bare box is a given, not a luxury.</span></div>
+  <div class="t"><b><a href="https://www.redis.io">Redis</a></b> — <span>the instant 65-second cache in front of the free tier; strong read-after-write where a global KV couldn't.</span></div>
+  <div class="t"><b><a href="https://systemd.io">systemd</a></b> — <span>keeps the gateway, model servers, and dogfeed loop alive and restarting.</span></div>
+  <div class="t"><b><a href="https://www.debian.org">Debian</a> / <a href="https://ubuntu.com">Ubuntu</a> &amp; Linux</b> — <span>the ground everything runs on.</span></div>
+
+  <h2>Serving &amp; models</h2>
+  <div class="t"><b><a href="https://ollama.com">Ollama</a></b> — <span>dead-simple local model serving; the free tier's Qwen3-Coder-30B runs on it.</span></div>
+  <div class="t"><b><a href="https://github.com/vllm-project/vllm">vLLM</a></b> — <span>fast, batched, OpenAI-compatible GPU serving; the paid H200 runs on it.</span></div>
+  <div class="t"><b><a href="https://github.com/QwenLM/Qwen3-Coder">Qwen3-Coder</a> (Alibaba, Apache-2.0)</b> — <span>open, dedicated coder models you can read the weights of. The heart of every tier.</span></div>
+  <div class="t"><b><a href="https://huggingface.co">Hugging Face</a></b> — <span>hosts the models and the open dogfeed corpus; the Hub API carries every published batch.</span></div>
+
+  <h2>Runtime &amp; tooling</h2>
+  <div class="t"><b><a href="https://www.python.org">Python</a></b> — <span>the gateway, the RIVA server, and most of the glue.</span></div>
+  <div class="t"><b><a href="https://bun.sh">Bun</a></b> — <span>the fast TS runtime the dogfeed loop runs on.</span></div>
+  <div class="t"><b><a href="https://www.sqlite.org">SQLite</a></b> — <span>the zero-ops store the dogfeed loop records into.</span></div>
+  <div class="t"><b><a href="https://github.com/astral-sh/uv">uv</a> (Astral)</b> — <span>fast, sane Python packaging — the RIVA venv is built with it.</span></div>
+
+  <h2>Frontend &amp; assets</h2>
+  <div class="t"><b><a href="https://python-pillow.org">Pillow</a></b> — <span>generated the OG image, the product cards, and the favicon.</span></div>
+  <div class="t"><b><a href="https://imagemagick.org">ImageMagick</a></b> — <span>packed the multi-resolution <code>favicon.ico</code>.</span></div>
+  <div class="t"><b>Vanilla HTML/CSS/Canvas</b> — <span>no framework, no CDN, no tracker. The neural-field background is ~60 lines of hand-written canvas.</span></div>
+  <div class="t"><b><a href="https://www.rssboard.org/rss-specification">RSS</a></b> — <span>in memory of <a href="https://en.wikipedia.org/wiki/Aaron_Swartz">Aaron Swartz</a> (1986–2013), who co-wrote it and believed information is for everyone. He was right. This open corpus is for that idea. 🜂</span></div>
+
+  <footer>
+    <a href="/">home</a> · <a href="/docs">usage</a> · <a href="/privacy">privacy</a> · <a href="/thanks">thanks</a><br>
+    🜂 AHOGY A DOLGOK VANNAK — as things are. entropy cannot lie.
+  </footer>
+</div>
+</body>
+</html>
